@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStatus(status) {
+      return status in ['Pending', 'Working', 'Completed', 'Delivered'];
+    }
+
+    function isValidRepairJob(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.jobNo is string && data.jobNo.size() >= 1 && data.jobNo.size() <= 40 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 &&
+        data.alternatePhone is string && data.alternatePhone.size() <= 20 &&
+        data.company is string && data.company.size() <= 60 &&
+        data.model is string && data.model.size() <= 80 &&
+        data.imei1 is string && data.imei1.size() <= 20 &&
+        data.imei2 is string && data.imei2.size() <= 20 &&
+        data.problem is string && data.problem.size() <= 1000 &&
+        data.condition is string && data.condition.size() <= 500 &&
+        data.workRequired is string && data.workRequired.size() <= 1000 &&
+        data.repairCharge is int && data.repairCharge >= 0 && data.repairCharge <= 10000000 &&
+        data.partsCharge is int && data.partsCharge >= 0 && data.partsCharge <= 10000000 &&
+        data.advance is int && data.advance >= 0 && data.advance <= 10000000 &&
+        data.total is int && data.total >= 0 && data.total <= 20000000 &&
+        data.balance is int && data.balance >= -10000000 && data.balance <= 20000000 &&
+        data.status is string && isValidStatus(data.status) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/repair_jobs/{jobId} {
+      allow get: if isOwner(userId) && isValidId(jobId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(jobId) &&
+        incoming().keys().hasAll([
+          'userId', 'jobNo', 'customerName', 'phone', 'alternatePhone',
+          'company', 'model', 'imei1', 'imei2', 'problem', 'condition',
+          'workRequired', 'repairCharge', 'partsCharge', 'advance',
+          'total', 'balance', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'jobNo', 'customerName', 'phone', 'alternatePhone',
+          'company', 'model', 'imei1', 'imei2', 'problem', 'condition',
+          'workRequired', 'repairCharge', 'partsCharge', 'advance',
+          'total', 'balance', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().jobNo == jobId &&
+        isValidRepairJob(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(jobId) &&
+        isValidRepairJob(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().jobNo == existing().jobNo &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'phone', 'alternatePhone', 'company', 'model',
+          'imei1', 'imei2', 'problem', 'condition', 'workRequired',
+          'repairCharge', 'partsCharge', 'advance', 'total', 'balance',
+          'status', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(jobId);
+    }
+  }
+}

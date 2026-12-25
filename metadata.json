@@ -1,0 +1,8 @@
+{
+  "name": " Laxmi Mobile",
+  "description": "Mobile repairing job sheet management app for Laxmi Mobile with cloud sync, billing calculations, status tracking, and PDF receipt sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "RepairJob": {
+      "title": "RepairJob",
+      "description": "A mobile repair job sheet record belonging to a specific authenticated Laxmi Mobile admin user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated shop owner who owns this job sheet."
+        },
+        "jobNo": {
+          "type": "string",
+          "description": "Human-readable unique job sheet number matching the document ID (e.g., LM-261225-143022)."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary customer mobile number."
+        },
+        "alternatePhone": {
+          "type": "string",
+          "description": "Optional alternate contact number."
+        },
+        "company": {
+          "type": "string",
+          "description": "Device manufacturer or brand (e.g., Vivo, Samsung, Xiaomi)."
+        },
+        "model": {
+          "type": "string",
+          "description": "Device model name."
+        },
+        "imei1": {
+          "type": "string",
+          "description": "Optional IMEI slot 1 recorded with customer consent."
+        },
+        "imei2": {
+          "type": "string",
+          "description": "Optional IMEI slot 2 recorded with customer consent."
+        },
+        "problem": {
+          "type": "string",
+          "description": "Fault or issue reported by the customer."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Physical condition of the handset at intake."
+        },
+        "workRequired": {
+          "type": "string",
+          "description": "Estimated repair work and replacement parts needed."
+        },
+        "repairCharge": {
+          "type": "integer",
+          "description": "Service/labor charge in INR."
+        },
+        "partsCharge": {
+          "type": "integer",
+          "description": "Replacement parts charge in INR."
+        },
+        "advance": {
+          "type": "integer",
+          "description": "Advance payment received in INR."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total bill amount (repairCharge + partsCharge) in INR."
+        },
+        "balance": {
+          "type": "integer",
+          "description": "Remaining balance due (total - advance) in INR."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Working", "Completed", "Delivered"],
+          "description": "Current repair workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the job sheet was created. Clients must send FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the job sheet was last modified. Clients must send FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "jobNo",
+        "customerName",
+        "phone",
+        "alternatePhone",
+        "company",
+        "model",
+        "imei1",
+        "imei2",
+        "problem",
+        "condition",
+        "workRequired",
+        "repairCharge",
+        "partsCharge",
+        "advance",
+        "total",
+        "balance",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/repair_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/RepairJob" },
+      "description": "User-isolated mobile repairing job sheets owned exclusively by {userId}."
+    }
+  }
+}
